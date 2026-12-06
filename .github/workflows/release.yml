@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    branches: [develop]
+    paths: [VaRestX.uplugin]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read plugin version
+        id: version
+        run: |
+          version_name=$(jq -r '.VersionName' VaRestX.uplugin)
+          engine=$(jq -r '.EngineVersion' VaRestX.uplugin | cut -d. -f1,2)
+          echo "name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "engine=$engine" >> "$GITHUB_OUTPUT"
+
+      - name: Check for existing release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package plugin
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          git archive --format=zip --prefix=VaRestX/ -o VaRestX.zip HEAD -- . \
+            ':!.github' ':!.vscode' ':!docs' ':!SCREENSHOT.jpg' ':!.gitignore'
+
+      - name: Create release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.name }}
+          ENGINE: ${{ steps.version.outputs.engine }}
+        run: |
+          gh release create "$TAG" VaRestX.zip \
+            --target "$GITHUB_SHA" \
+            --title "$TAG (UE $ENGINE)" \
+            --generate-notes
