@@ -16,6 +16,7 @@
 #include "Interfaces/IHttpResponse.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
+#include "Runtime/Launch/Resources/Version.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 
@@ -274,7 +275,27 @@ EVaRestRequestVerb UVaRestRequestJSON::GetVerb() const
 
 EVaRestRequestStatus UVaRestRequestJSON::GetStatus() const
 {
-	return EVaRestRequestStatus((uint8)HttpRequest->GetStatus());
+	switch (HttpRequest->GetStatus())
+	{
+	case EHttpRequestStatus::NotStarted:
+		return EVaRestRequestStatus::NotStarted;
+	case EHttpRequestStatus::Processing:
+		return EVaRestRequestStatus::Processing;
+	case EHttpRequestStatus::Failed:
+#if ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION >= 4)
+		return HttpRequest->GetFailureReason() == EHttpFailureReason::ConnectionError
+				   ? EVaRestRequestStatus::Failed_ConnectionError
+				   : EVaRestRequestStatus::Failed;
+#else
+		return EVaRestRequestStatus::Failed;
+	case EHttpRequestStatus::Failed_ConnectionError:
+		return EVaRestRequestStatus::Failed_ConnectionError;
+#endif
+	case EHttpRequestStatus::Succeeded:
+		return EVaRestRequestStatus::Succeeded;
+	default:
+		return EVaRestRequestStatus::Failed;
+	}
 }
 
 int32 UVaRestRequestJSON::GetResponseCode() const
