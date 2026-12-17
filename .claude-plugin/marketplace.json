@@ -1,0 +1,13 @@
+{
+  "name": "varestx",
+  "owner": {
+    "name": "Above Constraints"
+  },
+  "plugins": [
+    {
+      "name": "varestx",
+      "source": "./",
+      "description": "Skill that teaches AI coding agents to use the VaRestX Unreal Engine plugin correctly for HTTP/REST and JSON."
+    }
+  ]
+}

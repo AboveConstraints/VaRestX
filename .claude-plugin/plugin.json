@@ -1,0 +1,10 @@
+{
+  "name": "varestx",
+  "description": "Skill that teaches AI coding agents to use the VaRestX Unreal Engine plugin correctly for HTTP/REST and JSON.",
+  "version": "1.2.4",
+  "author": {
+    "name": "Above Constraints"
+  },
+  "homepage": "https://github.com/AboveConstraints/VaRestX",
+  "license": "MIT"
+}

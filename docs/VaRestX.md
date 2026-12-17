@@ -2,7 +2,7 @@
 
 REST / HTTP / JSON for Unreal Engine, exposed to Blueprints. Drop a request node, point it at a URL, parse the response as a `JsonObject`. Built on top of UE's `HTTP` and `Json` modules.
 
-- **Engine:** UE 5.7
+- **Engine:** UE 5.9 (final supported version; older engines use earlier releases)
 - **Modules:** `VaRest` (Runtime), `VaRestEditor` (UncookedOnly)
 - **License:** see `LICENSE`
 
